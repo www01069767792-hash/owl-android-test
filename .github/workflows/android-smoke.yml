@@ -1,0 +1,41 @@
+name: android-smoke
+on: [push, workflow_dispatch]
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install and launch on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          profile: pixel_4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 2048
+          script: |
+            adb install -r android/OWL-test.apk
+            adb logcat -c
+            adb shell monkey -p com.alialkhalik.openworldlife -c android.intent.category.LAUNCHER 1
+            sleep 30
+            adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | head -3
+            adb exec-out screencap -p > screenshot.png
+            adb logcat -d -s godot:V GodotEngine:V AndroidRuntime:E > logcat.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-evidence
+          path: |
+            screenshot.png
+            logcat.txt
