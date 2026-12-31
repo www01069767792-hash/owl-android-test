@@ -31,6 +31,12 @@ jobs:
             sleep 30
             adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | head -3
             adb exec-out screencap -p > screenshot.png
+            adb shell input tap 780 520
+            sleep 25
+            adb exec-out screencap -p > screenshot-game.png
+            adb shell input swipe 300 600 300 300 600
+            sleep 8
+            adb exec-out screencap -p > screenshot-game2.png
             adb logcat -d -s godot:V GodotEngine:V AndroidRuntime:E > logcat.txt || true
       - uses: actions/upload-artifact@v4
         if: always()
@@ -38,4 +44,6 @@ jobs:
           name: emulator-evidence
           path: |
             screenshot.png
+            screenshot-game.png
+            screenshot-game2.png
             logcat.txt
