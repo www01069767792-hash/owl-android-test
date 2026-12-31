@@ -23,7 +23,7 @@ jobs:
           arch: x86_64
           profile: pixel_5
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 4
+          emulator-options: -no-window -gpu host -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 4
           script: bash run.sh
       - uses: actions/upload-artifact@v4
         if: always()
