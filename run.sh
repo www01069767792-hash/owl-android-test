@@ -5,7 +5,11 @@ adb install -r android/OWL-test.apk
 adb logcat -c || true
 ( adb logcat -b all -v time > logcat-full.txt ) &
 LOGCAT_PID=$!
+adb shell settings put secure immersive_mode_confirmations confirmed || true
 adb shell monkey -p com.alialkhalik.openworldlife -c android.intent.category.LAUNCHER 1
+sleep 20
+adb shell input tap 789 430
+sleep 20
 for i in 1 2 3 4 5 6 7 8; do
   sleep 15
   adb exec-out screencap -p > shot_$i.png || true
